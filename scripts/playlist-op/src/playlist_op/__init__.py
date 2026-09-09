@@ -11,7 +11,13 @@ from core.tipos import (
     RespuestaSP,
 )
 from services.spotify import spotify as sp
+from tqdm import tqdm
 from utils.operaciones import resolver_operación
+
+PROGRESO_KWARGS = {
+    'colour': 'green',
+    'unit': 'canciones',
+}
 
 
 def arreglar_next_url(get_playlist_respuesta: RespuestaSP, campos_nuevo: bytes) -> None:
@@ -23,22 +29,19 @@ def arreglar_next_url(get_playlist_respuesta: RespuestaSP, campos_nuevo: bytes) 
     get_playlist_respuesta["next"] = f"{next_url_stem}?{unquote(urlencode(next_url_query_params, doseq=True))}"
 
 
-def obtener_items(spr: RespuestaSP, nombre_playlist: str):
+def obtener_items(spr: RespuestaSP):
     items = spr["items"]
 
-    paged = False
+    total = spr["total"]
 
-    if spr["next"]:
-        paged = True
-        print(f"Coleccionando más canciones de {nombre_playlist}", end=".", flush=True)
+    with tqdm(range(total), desc="Coleccionando canciones", disable=not total, **PROGRESO_KWARGS) as progreso:
+        progreso.update(len(items))
 
-    while spr["next"]:
-        print(".", end="", flush=True)
-        spr = sp.next(spr)
-        items.extend(spr["items"])
-
-    if paged:
-        print()
+        while spr["next"]:
+            spr = sp.next(spr)
+            nuevos = spr["items"]
+            items.extend(nuevos)
+            progreso.update(len(nuevos))
 
     return items
 
@@ -59,23 +62,24 @@ def mapas_sets_y_nombres(pl_ids: Iterable[PlaylistId]) -> tuple[
     mapa_nombres: dict[PlaylistId, str] = {}
 
     for pl_id in pl_ids:
-        campos_interno = "next,items(is_local,item.uri)"
+        campos_interno = "next,total,items(is_local,item.uri)"
 
         campos = f"name,items({campos_interno})"
 
         print(f"Petición a playlist {pl_id}...")
+
         respuesta: RespuestaDetalles = sp.playlist(pl_id, fields=campos)
 
-        mapa_nombres[pl_id] = respuesta["name"]
+        nombre_playlist = mapa_nombres[pl_id] = respuesta["name"]
 
-        print(f"Playlist actual: {mapa_nombres[pl_id]}")
+        print(f"Playlist actual: {nombre_playlist}")
 
         respuesta_items = respuesta["items"]
 
         if campos in str(respuesta_items["next"]):
             arreglar_next_url(respuesta_items, bytes(campos_interno, encoding="UTF-8"))
 
-        items = obtener_items(respuesta_items, mapa_nombres[pl_id])
+        items = obtener_items(respuesta_items)
 
         playlist_set = to_uri_set(items)
 
@@ -88,14 +92,16 @@ def reemplazar_items(id_target: PlaylistId, set_target: set[CanciónUri], set_re
     SPOTIFY_ITEMS_IO_LIMIT = 100
 
     if items_agregar := set_resultado - set_target:
+        progreso = tqdm(range(len(items_agregar)), desc='Agregando canciones', **PROGRESO_KWARGS)
         for items in batched(items_agregar, SPOTIFY_ITEMS_IO_LIMIT):
-            print(f"Agregando {len(items)} canciones a playlist {id_target}...")
             sp.playlist_add_items(id_target, items)
+            progreso.update(len(items))
 
     if items_eliminar := set_target - set_resultado:
+        progreso = tqdm(range(len(items_agregar)), desc='Limpiando canciones', **PROGRESO_KWARGS)
         for items in batched(items_eliminar, SPOTIFY_ITEMS_IO_LIMIT):
-            print(f"Limpiando {len(items)} canciones de playlist {id_target}...")
             sp.playlist_remove_all_occurrences_of_items(id_target, items)
+            progreso.update(len(items))
 
 
 def calcular_expresión(exp: str) -> None:
@@ -106,9 +112,9 @@ def calcular_expresión(exp: str) -> None:
 
     print(f"Petición a playlist objetivo: {pl_id_target}...")
 
-    respuesta_pl_target: RespuestaSP = sp.playlist_items(pl_id_target, fields="next,items(is_local,item.uri)")
+    respuesta_pl_target: RespuestaSP = sp.playlist_items(pl_id_target, fields="next,total,items(is_local,item.uri)")
 
-    pl_target_items = obtener_items(respuesta_pl_target, pl_id_target)
+    pl_target_items = obtener_items(respuesta_pl_target)
 
     pl_target_items_set = to_uri_set(pl_target_items)
 

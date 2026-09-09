@@ -16,6 +16,7 @@ class PlaylistTrackObject(TypedDict):
 
 class RespuestaSP(TypedDict):
     next: Url | None
+    total: int
     items: list[PlaylistTrackObject]
 
 
