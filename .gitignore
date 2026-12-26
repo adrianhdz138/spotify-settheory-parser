@@ -12,3 +12,4 @@ wheels/
 .cache
 
 .python-version
+choices.json
