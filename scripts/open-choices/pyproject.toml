@@ -5,11 +5,12 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "playlist-op",
     "questionary>=2.1.1",
 ]
 
 [tool.uv.sources]
-playlist_op = { workspace = true }
+playlist-op = { workspace = true }
 
 [project.scripts]
 open-choices = "open_choices:main"

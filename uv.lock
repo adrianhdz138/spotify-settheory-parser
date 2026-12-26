@@ -182,11 +182,15 @@ name = "open-choices"
 version = "0.1.0"
 source = { editable = "scripts/open-choices" }
 dependencies = [
+    { name = "playlist-op" },
     { name = "questionary" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "questionary", specifier = ">=2.1.1" }]
+requires-dist = [
+    { name = "playlist-op", editable = "scripts/playlist-op" },
+    { name = "questionary", specifier = ">=2.1.1" },
+]
 
 [[package]]
 name = "playlist-op"
