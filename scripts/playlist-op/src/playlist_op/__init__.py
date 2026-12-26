@@ -98,7 +98,7 @@ def reemplazar_items(id_target: PlaylistId, set_target: set[CanciónUri], set_re
             progreso.update(len(items))
 
     if items_eliminar := set_target - set_resultado:
-        progreso = tqdm(range(len(items_agregar)), desc='Limpiando canciones', **PROGRESO_KWARGS)
+        progreso = tqdm(range(len(items_eliminar)), desc='Limpiando canciones', **PROGRESO_KWARGS)
         for items in batched(items_eliminar, SPOTIFY_ITEMS_IO_LIMIT):
             sp.playlist_remove_all_occurrences_of_items(id_target, items)
             progreso.update(len(items))
@@ -141,6 +141,8 @@ def calcular_expresión(exp: str) -> None:
 
     sp.playlist_change_details(pl_id_target, description=pl_target_descripción)
 
+    print("Fin.")
+
 
 def main():
     print("Escribe el id de la playlist igual a una operación de conjuntos con las playlists")
@@ -151,8 +153,6 @@ def main():
     print()
 
     calcular_expresión(expresión)
-
-    print("Fin.")
 
 
 if __name__ == '__main__':
