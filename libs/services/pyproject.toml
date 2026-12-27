@@ -9,6 +9,9 @@ dependencies = [
     "spotipy>=2.26.0",
 ]
 
+[project.scripts]
+authorize = "services.spotify:authorize"
+
 [build-system]
 requires = ["uv_build<=0.12.21"]
 build-backend = "uv_build"

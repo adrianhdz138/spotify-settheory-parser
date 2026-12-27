@@ -36,3 +36,27 @@ spotify = Spotify(
     ),
     language=obtener_accept_language()
 )
+
+
+def authorize():
+    """Punto de entrada para autenticar en entornos sin navegador (Docker/Termux)."""
+    global spotify
+    
+    auth_manager = spotify.auth_manager
+    auth_manager.open_browser = False  # Desactiva la apertura automática
+
+    # Si ya existe un token válido en .cache, termina sin pedir URL
+    token_info = auth_manager.validate_token(auth_manager.cache_handler.get_cached_token())
+    if token_info:
+        print("✅ Ya existe un token válido en .cache.")
+        return
+
+    auth_url = auth_manager.get_authorize_url()
+    print(f"\n1. Abre esta URL en tu navegador:\n{auth_url}\n")
+    
+    response_url = input("2. Pega aquí la URL completa de callback a la que fuiste redirigido: ").strip()
+    code = auth_manager.parse_response_code(response_url)
+    
+    # Obtiene el token y lo guarda automáticamente en .cache
+    auth_manager.get_access_token(code, as_dict=False)
+    print("✅ ¡Autorización exitosa! Token guardado en .cache.")
