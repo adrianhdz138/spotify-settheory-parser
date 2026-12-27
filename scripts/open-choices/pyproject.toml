@@ -13,7 +13,7 @@ dependencies = [
 playlist-op = { workspace = true }
 
 [project.scripts]
-open-choices = "open_choices:main"
+open-choices = "open_choices.main:main"
 
 [build-system]
 requires = ["uv_build<=0.12.21"]
