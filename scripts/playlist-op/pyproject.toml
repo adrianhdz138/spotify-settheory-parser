@@ -20,5 +20,5 @@ utils = { workspace = true }
 playlist-op = "playlist_op.main:main"
 
 [build-system]
-requires = ["uv_build<=0.12.21"]
-build-backend = "uv_build"
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
