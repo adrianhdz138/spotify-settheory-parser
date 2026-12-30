@@ -40,7 +40,6 @@ spotify = Spotify(
 
 def authorize():
     """Punto de entrada para autenticar en entornos sin navegador (Docker/Termux)."""
-    global spotify
     
     auth_manager = spotify.auth_manager
     auth_manager.open_browser = False  # Desactiva la apertura automática
