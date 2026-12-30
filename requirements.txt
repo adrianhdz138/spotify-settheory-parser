@@ -27,7 +27,6 @@ redis==8.1.0
     # via spotipy
 requests==2.34.2
     # via spotipy
-ruff==0.16.3
 spotipy==2.26.0
     # via services
 tqdm==4.70.0
