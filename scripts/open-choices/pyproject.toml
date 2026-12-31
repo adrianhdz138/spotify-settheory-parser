@@ -13,7 +13,8 @@ dependencies = [
 playlist-op = { workspace = true }
 
 [project.scripts]
-open-choices = "open_choices.main:main"
+open-choices = "open_choices.main:open_choices"
+all-choices = "open_choices.main:all_choices"
 
 [build-system]
 requires = ["hatchling>=1.25.0"]
