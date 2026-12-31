@@ -1,5 +1,6 @@
 import re
 from collections.abc import Iterable
+from functools import cache
 from itertools import batched
 from urllib.parse import parse_qs, unquote, urlencode, urlparse
 
@@ -62,30 +63,38 @@ def mapas_sets_y_nombres(pl_ids: Iterable[PlaylistId]) -> tuple[
     mapa_nombres: dict[PlaylistId, str] = {}
 
     for pl_id in pl_ids:
-        campos_interno = "next,total,items(is_local,item.uri)"
-
-        campos = f"name,items({campos_interno})"
-
-        print(f"Petición a playlist {pl_id}...")
-
-        respuesta: RespuestaDetalles = sp.playlist(pl_id, fields=campos)
-
-        nombre_playlist = mapa_nombres[pl_id] = respuesta["name"]
-
-        print(f"Playlist actual: {nombre_playlist}")
-
-        respuesta_items = respuesta["items"]
-
-        if campos in str(respuesta_items["next"]):
-            arreglar_next_url(respuesta_items, bytes(campos_interno, encoding="UTF-8"))
-
-        items = obtener_items(respuesta_items)
-
-        playlist_set = to_uri_set(items)
+        nombre_playlist, playlist_set = obtener_playlist(pl_id)
 
         mapa_sets[pl_id] = playlist_set
 
+        mapa_nombres[pl_id] = nombre_playlist
+
     return mapa_sets, mapa_nombres
+
+
+@cache
+def obtener_playlist(pl_id):
+    campos_interno = "next,total,items(is_local,item.uri)"
+
+    campos = f"name,items({campos_interno})"
+
+    print(f"Petición a playlist {pl_id}...")
+
+    respuesta: RespuestaDetalles = sp.playlist(pl_id, fields=campos)
+
+    nombre_playlist = respuesta["name"]
+
+    print(f"Playlist actual: {nombre_playlist}")
+
+    respuesta_items = respuesta["items"]
+
+    if campos in str(respuesta_items["next"]):
+        arreglar_next_url(respuesta_items, bytes(campos_interno, encoding="UTF-8"))
+
+    items = obtener_items(respuesta_items)
+
+    playlist_set = to_uri_set(items)
+    return nombre_playlist, playlist_set
 
 
 def reemplazar_items(id_target: PlaylistId, set_target: set[CanciónUri], set_resultado: set[CanciónUri]):
