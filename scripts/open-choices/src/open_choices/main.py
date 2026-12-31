@@ -17,7 +17,3 @@ def main():
         return
 
     calcular_expresión(opts_dict[opt])
-
-
-if __name__ == '__main__':
-    main()

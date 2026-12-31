@@ -153,7 +153,3 @@ def main():
     print()
 
     calcular_expresión(expresión)
-
-
-if __name__ == '__main__':
-    main()
